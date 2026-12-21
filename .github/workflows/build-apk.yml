@@ -43,17 +43,16 @@ jobs:
 
       - name: Set Arabic App Name
         run: |
-          STRINGS_FILE="android/app/src/main/res/values/strings.xml"
-          if [ -f "$STRINGS_FILE" ]; then
-            python3 -c '
-import pathlib, re
-p = pathlib.Path("android/app/src/main/res/values/strings.xml")
-xml = p.read_text(encoding="utf-8")
-xml = re.sub(r"<string name=\"app_name\">.*?</string>", "<string name=\"app_name\">مذكرتي 2</string>", xml)
-xml = re.sub(r"<string name=\"title_activity_main\">.*?</string>", "<string name=\"title_activity_main\">مذكرتي 2</string>", xml)
-p.write_text(xml, encoding="utf-8")
-'
-          fi
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/res/values/strings.xml";
+            if (fs.existsSync(p)) {
+              let xml = fs.readFileSync(p, "utf8");
+              xml = xml.replace(/<string name="app_name">.*?<\/string>/s, "<string name=\"app_name\">مذكرتي 2</string>");
+              xml = xml.replace(/<string name="title_activity_main">.*?<\/string>/s, "<string name=\"title_activity_main\">مذكرتي 2</string>");
+              fs.writeFileSync(p, xml, "utf8");
+            }
+          '
 
       - name: Build Debug APK
         run: |
