@@ -43,16 +43,20 @@ jobs:
 
       - name: Set Arabic App Name
         run: |
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/src/main/res/values/strings.xml";
-            if (fs.existsSync(p)) {
-              let xml = fs.readFileSync(p, "utf8");
-              xml = xml.replace(/<string name="app_name">.*?<\/string>/s, "<string name=\"app_name\">مذكرتي 2</string>");
-              xml = xml.replace(/<string name="title_activity_main">.*?<\/string>/s, "<string name=\"title_activity_main\">مذكرتي 2</string>");
-              fs.writeFileSync(p, xml, "utf8");
-            }
-          '
+          cat <<'EOF' > /tmp/set_app_name.js
+          const fs = require("fs");
+          const p = "android/app/src/main/res/values/strings.xml";
+          if (!fs.existsSync(p)) {
+            console.log("strings.xml not found, skipping");
+            process.exit(0);
+          }
+          let xml = fs.readFileSync(p, "utf8");
+          xml = xml.replace(/(<string\s+name="app_name">)[\s\S]*?(<\/string>)/g, "$1مذكرتي 2$2");
+          xml = xml.replace(/(<string\s+name="title_activity_main">)[\s\S]*?(<\/string>)/g, "$1مذكرتي 2$2");
+          fs.writeFileSync(p, xml, "utf8");
+          console.log("Updated app_name and title_activity_main to مذكرتي 2");
+          EOF
+          node /tmp/set_app_name.js
 
       - name: Build Debug APK
         run: |
